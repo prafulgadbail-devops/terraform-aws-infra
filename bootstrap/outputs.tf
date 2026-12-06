@@ -1,0 +1,26 @@
+# -----------------------------------------------------------------------------
+# State Bucket Name
+# -----------------------------------------------------------------------------
+
+output "state_bucket_name" {
+  description = "Name of the Terraform state S3 bucket"
+  value       = aws_s3_bucket.terraform_state.id
+}
+
+# -----------------------------------------------------------------------------
+# State Bucket ARN
+# -----------------------------------------------------------------------------
+
+output "state_bucket_arn" {
+  description = "ARN of the Terraform state S3 bucket"
+  value       = aws_s3_bucket.terraform_state.arn
+}
+
+# -----------------------------------------------------------------------------
+# State Bucket Region
+# -----------------------------------------------------------------------------
+
+output "state_bucket_region" {
+  description = "Region of the Terraform state S3 bucket"
+  value       = aws_s3_bucket.terraform_state.region
+}

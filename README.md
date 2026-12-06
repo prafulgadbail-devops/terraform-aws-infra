@@ -49,8 +49,8 @@ The same steps run once in `bootstrap/`, then in every project folder.
 ## ✅ Progress
 
 **Bootstrap**
-- [ ] S3 state bucket with versioning, encryption and native locking
-- [ ] Bootstrap state migrated to the remote backend
+- [x] S3 state bucket with versioning, encryption and native locking
+- [x] Bootstrap state migrated to the remote backend
 
 **Modules**
 - [ ] `vpc`
