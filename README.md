@@ -35,13 +35,15 @@ The same steps run once in `bootstrap/`, then in every project folder.
 | 🗂️ One state file per project | Keeps each project's changes isolated |
 | 🔒 S3 native locking (`use_lockfile`) | Prevents concurrent writes without a DynamoDB table |
 | 🧩 Shared `modules/` | Write once, reuse across projects |
+| 🛡️ EKS Pod Identity over IRSA | No OIDC provider per cluster, simpler IAM binding for ALB Controller and Loki |
+
 
 ## 📂 Structure
 
 ```text
 .
 ├── bootstrap/   # one-time: creates the S3 state bucket
-├── modules/     # reusable building blocks
+├── modules/     # reusable building blocks (reserved for custom modules)
 ├── projects/    # deployable configurations, one state each
 └── docs/        # diagrams
 ```
@@ -52,17 +54,15 @@ The same steps run once in `bootstrap/`, then in every project folder.
 - [x] S3 state bucket with versioning, encryption and native locking
 - [x] Bootstrap state migrated to the remote backend
 
-**Modules**
-- [ ] `vpc`
-- [ ] `security-groups`
-- [ ] `ecr`
-- [ ] `rds`
-- [ ] `eks`
-- [ ] `s3`
-- [ ] `cloudfront`
-
 **Projects**
-- [ ] `pgmart`
+- [x] `pgmart` — VPC, EKS, RDS, ECR, S3, IAM (Pod Identity for ALB Controller and Loki)
+
+**Modules (via AWS registry)**
+- [x] `vpc` — `terraform-aws-modules/vpc/aws`
+- [x] `eks` — `terraform-aws-modules/eks/aws`
+- [x] `rds` — `terraform-aws-modules/rds/aws`
+- [x] `ecr` — `terraform-aws-modules/ecr/aws`
+- [x] `s3` — `terraform-aws-modules/s3-bucket/aws`
 
 ## 🚀 Projects
 
@@ -110,6 +110,7 @@ terraform destroy
 - 🙈 State and plan files are kept out of Git
 - 📌 Provider versions pinned, `.terraform.lock.hcl` committed
 - 🔑 No AWS credentials or secrets in the repository
+- 🔑 RDS master password managed by AWS Secrets Manager (no plaintext in code or state)
 
 ## ©️ Copyright
 
