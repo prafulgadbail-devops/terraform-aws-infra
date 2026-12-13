@@ -1,104 +1,15 @@
 # ---------------------------------------------------------------
-# Trust policy — shared by every Pod Identity role
+# Trust policy - used by the pgmart roles below
 # ---------------------------------------------------------------
 
 data "aws_iam_policy_document" "pod_identity_assume" {
   statement {
-    effect = "Allow"
     principals {
       type        = "Service"
       identifiers = ["pods.eks.amazonaws.com"]
     }
     actions = ["sts:AssumeRole", "sts:TagSession"]
   }
-}
-
-# ---------------------------------------------------------------
-# AWS Load Balancer Controller
-# ---------------------------------------------------------------
-
-resource "aws_iam_role" "alb_controller" {
-  name               = "pgmart-eks-alb-controller-role"
-  assume_role_policy = data.aws_iam_policy_document.pod_identity_assume.json
-}
-
-resource "aws_iam_policy" "alb_controller" {
-  name   = "AWSLoadBalancerControllerIAMPolicy"
-  policy = file("${path.module}/iam_policy.json")
-}
-
-resource "aws_iam_role_policy_attachment" "alb_controller" {
-  role       = aws_iam_role.alb_controller.name
-  policy_arn = aws_iam_policy.alb_controller.arn
-}
-
-resource "aws_eks_pod_identity_association" "alb_controller" {
-  cluster_name    = module.eks.cluster_name
-  namespace       = "kube-system"
-  service_account = "aws-load-balancer-controller"
-  role_arn        = aws_iam_role.alb_controller.arn
-}
-
-# ---------------------------------------------------------------
-# EBS CSI Driver (driver installed by eks-addons script)
-# ---------------------------------------------------------------
-
-resource "aws_iam_role" "ebs_csi" {
-  name               = "pgmart-eks-ebs-csi-role"
-  assume_role_policy = data.aws_iam_policy_document.pod_identity_assume.json
-}
-
-resource "aws_iam_role_policy_attachment" "ebs_csi" {
-  role       = aws_iam_role.ebs_csi.name
-  policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonEBSCSIDriverPolicy"
-}
-
-resource "aws_eks_pod_identity_association" "ebs_csi" {
-  cluster_name    = module.eks.cluster_name
-  namespace       = "kube-system"
-  service_account = "ebs-csi-controller-sa"
-  role_arn        = aws_iam_role.ebs_csi.arn
-}
-
-# ---------------------------------------------------------------
-# Cluster Autoscaler
-# ---------------------------------------------------------------
-
-resource "aws_iam_role" "cluster_autoscaler" {
-  name               = "pgmart-eks-cluster-autoscaler-role"
-  assume_role_policy = data.aws_iam_policy_document.pod_identity_assume.json
-}
-
-data "aws_iam_policy_document" "cluster_autoscaler" {
-  statement {
-    effect = "Allow"
-    actions = [
-      "autoscaling:DescribeAutoScalingGroups",
-      "autoscaling:DescribeAutoScalingInstances",
-      "autoscaling:DescribeLaunchConfigurations",
-      "autoscaling:DescribeScalingActivities",
-      "autoscaling:SetDesiredCapacity",
-      "autoscaling:TerminateInstanceInAutoScalingGroup",
-      "ec2:DescribeImages",
-      "ec2:DescribeInstanceTypes",
-      "ec2:DescribeLaunchTemplateVersions",
-      "ec2:GetInstanceTypesFromInstanceRequirements",
-      "eks:DescribeNodegroup"
-    ]
-    resources = ["*"]
-  }
-}
-
-resource "aws_iam_role_policy" "cluster_autoscaler" {
-  role   = aws_iam_role.cluster_autoscaler.id
-  policy = data.aws_iam_policy_document.cluster_autoscaler.json
-}
-
-resource "aws_eks_pod_identity_association" "cluster_autoscaler" {
-  cluster_name    = module.eks.cluster_name
-  namespace       = "kube-system"
-  service_account = "cluster-autoscaler"
-  role_arn        = aws_iam_role.cluster_autoscaler.arn
 }
 
 # ---------------------------------------------------------------
@@ -205,4 +116,29 @@ resource "aws_eks_pod_identity_association" "catalog" {
   namespace       = "pgmart"
   service_account = "catalog-service"
   role_arn        = aws_iam_role.catalog.arn
+}
+
+# ---------------------------------------------------------------
+# Common roles (created in shared/) - only connect them to this cluster
+# ---------------------------------------------------------------
+
+resource "aws_eks_pod_identity_association" "alb_controller" {
+  cluster_name    = module.eks.cluster_name
+  namespace       = "kube-system"
+  service_account = "aws-load-balancer-controller"
+  role_arn        = data.aws_iam_role.alb_controller.arn
+}
+
+resource "aws_eks_pod_identity_association" "ebs_csi" {
+  cluster_name    = module.eks.cluster_name
+  namespace       = "kube-system"
+  service_account = "ebs-csi-controller-sa"
+  role_arn        = data.aws_iam_role.ebs_csi.arn
+}
+
+resource "aws_eks_pod_identity_association" "cluster_autoscaler" {
+  cluster_name    = module.eks.cluster_name
+  namespace       = "kube-system"
+  service_account = "cluster-autoscaler"
+  role_arn        = data.aws_iam_role.cluster_autoscaler.arn
 }

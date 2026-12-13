@@ -41,14 +41,6 @@ output "s3_bucket_arns" {
 }
 
 # ------------------------- IAM -------------------------
-output "alb_controller_role_arn" {
-  value = aws_iam_role.alb_controller.arn
-}
-
-output "cluster_autoscaler_role_arn" {
-  value = aws_iam_role.cluster_autoscaler.arn
-}
-
 output "loki_role_arn" {
   value = aws_iam_role.loki.arn
 }
@@ -59,4 +51,15 @@ output "eso_role_arn" {
 
 output "catalog_role_arn" {
   value = aws_iam_role.catalog.arn
+}
+
+# ------------------------- Edge -------------------------
+output "alb_certificate_arn" {
+  description = "Use in the Ingress certificate-arn annotation"
+  value       = data.aws_acm_certificate.alb.arn
+}
+
+output "cloudfront_distribution_id" {
+  description = "Use in frontend/Jenkinsfile"
+  value       = try(module.cloudfront[0].cloudfront_distribution_id, null)
 }

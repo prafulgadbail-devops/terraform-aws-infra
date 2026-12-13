@@ -7,7 +7,7 @@ aws_region = "ap-south-1"
 
 tags = {
   Project     = "shared"
-  Environment = "dev"
+  Environment = "shared"
   ManagedBy   = "terraform"
   Owner       = "Praful Gadbail"
 }

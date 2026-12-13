@@ -20,11 +20,6 @@ variable "eks_cluster_version" {
   type        = string
 }
 
-variable "eks_public_access_cidrs" {
-  description = "CIDRs allowed to reach the public EKS API endpoint"
-  type        = list(string)
-}
-
 variable "enable_irsa" {
   description = "Create the OIDC provider for IRSA (not needed with Pod Identity)"
   type        = bool
@@ -56,17 +51,15 @@ variable "eks_node_desired_size" {
   type        = number
 }
 
-# ------------------------- Jenkins -------------------------
-variable "jenkins_security_group_id" {
-  description = "Jenkins server security group ID in shared-vpc. Empty = no rules"
+# ------------------------- Jenkins (already created) -------------------------
+variable "jenkins_role_name" {
+  description = "IAM role name attached to the Jenkins agent"
   type        = string
-  default     = ""
 }
 
-variable "jenkins_role_arn" {
-  description = "IAM role ARN of the Jenkins server. Empty = no EKS access entry"
+variable "jenkins_sg_name" {
+  description = "Security group name of the Jenkins agent"
   type        = string
-  default     = ""
 }
 
 # ------------------------- RDS -------------------------
@@ -95,10 +88,6 @@ variable "rds_allocated_storage" {
   type        = number
 }
 
-variable "rds_db_name" {
-  description = "Initial database name"
-  type        = string
-}
 
 variable "rds_username" {
   description = "Master username"
@@ -128,14 +117,32 @@ variable "ecr_repository_names" {
 
 # ------------------------- S3 -------------------------
 variable "s3_buckets" {
-  description = "Map of S3 buckets to create"
-  type = map(object({
-    bucket_name  = string
-    block_public = bool
-  }))
+  description = "Bucket names (must be globally unique)"
+  type        = map(string)
 }
 
 variable "s3_force_destroy" {
   description = "Delete non-empty buckets on destroy"
+  type        = bool
+}
+
+# ------------------------- Domain and CloudFront -------------------------
+variable "domain_name" {
+  description = "Public name of the application"
+  type        = string
+}
+
+variable "hosted_zone_name" {
+  description = "Existing Route 53 hosted zone"
+  type        = string
+}
+
+variable "acm_domain_name" {
+  description = "Domain name on the existing ACM certificates"
+  type        = string
+}
+
+variable "enable_cloudfront" {
+  description = "Set true after the Ingress has created the ALB"
   type        = bool
 }
