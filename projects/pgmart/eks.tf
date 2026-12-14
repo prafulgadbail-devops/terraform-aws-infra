@@ -14,9 +14,6 @@ module "eks" {
 
   # ------------------------- Access -------------------------
   enable_cluster_creator_admin_permissions = true
-  # API endpoint: public for now (so kubectl/terraform can reach it from outside the VPC)
-  endpoint_public_access       = true
-  endpoint_public_access_cidrs = ["0.0.0.0/0"]
 
   # Jenkins deploys to the cluster with its existing IAM role
   access_entries = {
