@@ -87,6 +87,6 @@ data "aws_lb" "app" {
 
   tags = {
     "elbv2.k8s.aws/cluster" = var.eks_cluster_name
-    "ingress.k8s.aws/stack" = "pgmart-shared-alb"
+    "ingress.k8s.aws/stack" = var.alb_ingress_stack
   }
 }

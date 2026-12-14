@@ -146,3 +146,8 @@ variable "enable_cloudfront" {
   description = "Set true after the Ingress has created the ALB"
   type        = bool
 }
+
+# ---------- Ingress stack tag of the ALB used as CloudFront origin ----------
+variable "alb_ingress_stack" {
+  type = string
+}

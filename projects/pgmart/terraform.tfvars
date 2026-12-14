@@ -9,9 +9,9 @@ tags = {
 }
 
 # ------------------------- EKS -------------------------
-eks_cluster_name        = "pgmart-cluster"
-eks_cluster_version     = "1.37"
-enable_irsa             = false
+eks_cluster_name    = "pgmart-cluster"
+eks_cluster_version = "1.37"
+enable_irsa         = false
 
 eks_node_instance_types = ["c7i-flex.large"]
 eks_node_ami_type       = "AL2023_x86_64_STANDARD"
@@ -58,3 +58,5 @@ acm_domain_name  = "*.aws.prafulgadbail.online"
 
 # Keep false for the first apply. Set true after the Ingress creates the ALB
 enable_cloudfront = false
+
+alb_ingress_stack = "pgmart/pgmart-ingress"
